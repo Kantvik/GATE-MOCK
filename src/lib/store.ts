@@ -5,12 +5,8 @@ import crypto from "crypto";
 import { hashPassword, verifyPassword } from "./auth";
 import { computeTestResult } from "./marking";
 import { buildDaFullLengthQuestions } from "./seed-da";
-import { buildEcFullLengthQuestions } from "./seed-ec";
-import { buildGaExtraQuestions } from "./pool-ga-extra";
-import { buildUniqueDaDayQuestions } from "./pool-da-extra";
-import { buildUniqueEcDayQuestions } from "./pool-ec-extra";
+import { buildHardEcPaper } from "./seed-ec-hard-series";
 import { ALL_SUBJECTS, type SubjectDef } from "./seed-subjects";
-import { getTenDaySchedule, seededShuffle } from "./ten-day-schedule";
 import { validateFullLengthTest } from "./validation";
 import type {
   AdminValidationReport,
@@ -45,7 +41,7 @@ interface StoreShape {
   results: TestResultDTO[];
 }
 
-const STORE_VERSION = 3; // bumped for unique non-repeating 10-day question banks
+const STORE_VERSION = 4; // bumped for 5 Difficult EC papers + 1 DA paper starting 2026-12-27
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const DATA_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), "gate-cbt-data") : path.join(process.cwd(), ".data");
 const STORE_FILE = path.join(DATA_DIR, "gate-cbt-store.json");
@@ -113,110 +109,68 @@ function buildSeedStore(): StoreShape {
   const adminEmail = (process.env.ADMIN_EMAIL || "admin@gatecbt.local").toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || "ChangeMe@GATE2026";
 
-  const daBase = buildDaFullLengthQuestions("da-base");
-  const ecBase = buildEcFullLengthQuestions("ec-base");
-  const daGaExtra = buildGaExtraQuestions("DA");
-  const ecGaExtra = buildGaExtraQuestions("EC");
-
-  const schedule = getTenDaySchedule("2026-12-25");
   const allQuestions: StoredQuestion[] = [];
   const allTests: StoredMockTest[] = [];
 
-  const rekey = (qs: StoredQuestion[], prefix: string): StoredQuestion[] =>
-    qs.map((q, idx) => {
-      const id = `${prefix}-q${String(idx + 1).padStart(2, "0")}`;
-      return {
-        ...q,
-        id,
-        options: q.options.map((o) => ({ ...o, id: `${id}-${o.label}` })),
-        images: q.images.map((im, i) => ({ ...im, id: `${id}-img-${i + 1}` })),
-      };
-    });
-
-  const pickGaSlice = (
-    baseGa: StoredQuestion[],
-    extra: { oneMark: StoredQuestion[]; twoMark: StoredQuestion[] },
-    dayNumber: number,
-    seed: number
-  ): StoredQuestion[] => {
-    const pool1 = [...baseGa.slice(0, 5), ...extra.oneMark];
-    const pool2 = [...baseGa.slice(5, 10), ...extra.twoMark];
-    const start1 = ((dayNumber - 1) * 3) % pool1.length;
-    const start2 = ((dayNumber - 1) * 3) % pool2.length;
-    const picked1: StoredQuestion[] = [];
-    const picked2: StoredQuestion[] = [];
-    for (let i = 0; i < 5; i++) {
-      picked1.push(pool1[(start1 + i) % pool1.length]);
-      picked2.push(pool2[(start2 + i) % pool2.length]);
-    }
-    return [...seededShuffle(picked1, seed + 1), ...seededShuffle(picked2, seed + 2)];
+  const formatDay = (offsetDays: number) => {
+    const start = new Date("2026-12-27T00:00:00+05:30");
+    const d = new Date(start.getTime() + offsetDays * 24 * 60 * 60 * 1000);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return {
+      dateIso: `${yyyy}${mm}${dd}`,
+      dateLabel: d.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
+    };
   };
 
-  for (const day of schedule) {
-    const dayStr = String(day.dayNumber).padStart(2, "0");
-
-    // GATE DA Daily Full-Length Paper (Day 01 = flagship handcrafted; Days 02–10 = unique textbook/PYQ sets)
-    const daQsRaw =
-      day.dayNumber === 1
-        ? daBase
-        : (() => {
-            const unique = buildUniqueDaDayQuestions(day.dayNumber);
-            const ga = pickGaSlice(daBase.slice(0, 10), daGaExtra, day.dayNumber, day.seed + 11);
-            return [
-              ...ga,
-              ...seededShuffle(unique.oneMark, day.seed + 13),
-              ...seededShuffle(unique.twoMark, day.seed + 17),
-            ];
-          })();
-    const daQs = rekey(daQsRaw, `da-day${dayStr}`);
-    allQuestions.push(...daQs);
-    allTests.push(
-      makeTest({
-        id: `gate-da-day-${dayStr}`,
-        paperCode: "DA",
-        paperName: "Data Science and Artificial Intelligence",
-        title: `Day ${dayStr} (${day.dateLabel}) — GATE DA Full-Length Mock Test`,
-        code: `DA-D${dayStr}-${day.dateIso.replace(/-/g, "")}`,
-        examYear: 2026,
-        description:
-          day.dayNumber === 1
-            ? `Flagship full-length 3-hour GATE DA paper with BST & A* diagrams (${day.dateLabel}). Strict fullscreen proctoring enabled.`
-            : `Unique Set #${dayStr} — Moderate-difficulty GATE DA + overlapping CS/MA/ST textbook & PYQ-style questions (${day.dateLabel}). Strict fullscreen proctoring enabled.`,
-        questions: daQs,
-      })
-    );
-
-    // GATE EC Daily Full-Length Paper (Day 01 = flagship handcrafted; Days 02–10 = unique textbook/PYQ sets)
-    const ecQsRaw =
-      day.dayNumber === 1
-        ? ecBase
-        : (() => {
-            const unique = buildUniqueEcDayQuestions(day.dayNumber);
-            const ga = pickGaSlice(ecBase.slice(0, 10), ecGaExtra, day.dayNumber, day.seed + 21);
-            return [
-              ...ga,
-              ...seededShuffle(unique.oneMark, day.seed + 23),
-              ...seededShuffle(unique.twoMark, day.seed + 27),
-            ];
-          })();
-    const ecQs = rekey(ecQsRaw, `ec-day${dayStr}`);
+  // 5 DIFFICULT GATE EC Full-Length Papers starting from today (Dec 27–31, 2026)
+  for (let i = 1; i <= 5; i++) {
+    const dayStr = String(i).padStart(2, "0");
+    const { dateIso, dateLabel } = formatDay(i - 1);
+    const ecQs = buildHardEcPaper(i);
     allQuestions.push(...ecQs);
     allTests.push(
       makeTest({
         id: `gate-ec-day-${dayStr}`,
         paperCode: "EC",
         paperName: "Electronics and Communication Engineering",
-        title: `Day ${dayStr} (${day.dateLabel}) — GATE EC Full-Length Mock Test`,
-        code: `EC-D${dayStr}-${day.dateIso.replace(/-/g, "")}`,
-        examYear: 2026,
+        title: `EC Mock ${dayStr} (${dateLabel}) — Difficult Level [GATE 2027 Pattern]`,
+        code: `EC-2027-HARD-${dayStr}-${dateIso}`,
+        examYear: 2027,
         description:
-          day.dayNumber === 1
-            ? `Flagship full-length 3-hour GATE EC paper with NMOS, RLC & control diagrams (${day.dateLabel}). Strict fullscreen proctoring enabled.`
-            : `Unique Set #${dayStr} — Moderate-difficulty GATE EC + overlapping EE/IN/MA textbook & PYQ-style questions (${day.dateLabel}). Strict fullscreen proctoring enabled.`,
+          i === 1
+            ? `Exact GATE_2027_EC_Mock_Test_01 (Difficult • 38 MCQ | 5 MSQ | 22 NAT • 10 SVG diagrams • PYQ 2007–2026 + EE/IN/CS/PH/MA overlap). Strict fullscreen mode enabled.`
+            : `Difficult Full-Length EC Paper #${dayStr} (${dateLabel}) — Multi-concept GATE 2027 level matching Mock Test 01 (38 MCQ | 5 MSQ | 22 NAT • SVG diagrams). Strict fullscreen mode enabled.`,
         questions: ecQs,
       })
     );
   }
+
+  // 1 Flagship GATE DA Full-Length Paper for today (Dec 27, 2026)
+  const daToday = formatDay(0);
+  const daQs = buildDaFullLengthQuestions("da-day01").map((q) => ({
+    ...q,
+    difficulty: "HARD" as const,
+  }));
+  allQuestions.push(...daQs);
+  allTests.push(
+    makeTest({
+      id: "gate-da-day-01",
+      paperCode: "DA",
+      paperName: "Data Science and Artificial Intelligence",
+      title: `DA Mock 01 (${daToday.dateLabel}) — Full-Length [GATE 2027 Pattern]`,
+      code: `DA-2027-FL-01-${daToday.dateIso}`,
+      examYear: 2027,
+      description: `Complete 3-hour GATE DA full-length examination (65 Qs / 100 Marks • BST & A* diagrams • Official marking scheme). Strict fullscreen mode enabled.`,
+      questions: daQs,
+    })
+  );
 
   return {
     version: STORE_VERSION,

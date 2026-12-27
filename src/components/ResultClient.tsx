@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { MathText } from "./MathText";
 import { getHistoryEntry } from "@/lib/indexeddb";
-import { generatePdfReport, type PdfReportType } from "@/lib/pdf-report";
+import { generatePdfReport, openPrintableMathReport, type PdfReportType } from "@/lib/pdf-report";
 import { formatDateTime, formatDurationLabel, roundTo } from "@/lib/utils";
 import type { EvaluatedQuestionItem, TestResultDTO } from "@/lib/types";
 
@@ -282,11 +282,11 @@ export function ResultClient({ attemptId, initialResult }: ResultClientProps) {
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#D1D5DB] bg-[#5D6D7E] px-3 py-2 text-xs font-bold text-white hover:bg-[#4b5a69]"
+                onClick={() => openPrintableMathReport(result)}
+                className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#17365D] bg-[#28A745] px-3 py-2 text-xs font-bold text-white hover:bg-[#218838]"
               >
                 <Printer className="h-3.5 w-3.5" />
-                Print Report
+                Save PDF (Full Math &amp; Diagrams)
               </button>
             </div>
           </div>

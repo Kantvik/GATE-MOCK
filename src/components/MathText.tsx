@@ -15,7 +15,29 @@ type Segment =
   | { type: "bold"; content: string }
   | { type: "code"; content: string };
 
-function tokenize(input: string): Segment[] {
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&ldquo;|&rdquo;/g, '"')
+    .replace(/&lsquo;|&rsquo;/g, "'")
+    .replace(/&mdash;/g, "—")
+    .replace(/&ndash;/g, "–")
+    .replace(/&minus;/g, "−")
+    .replace(/&times;/g, "×")
+    .replace(/&hellip;/g, "…")
+    .replace(/&deg;/g, "°")
+    .replace(/&Omega;/g, "Ω")
+    .replace(/&mu;/g, "μ")
+    .replace(/&pi;/g, "π");
+}
+
+function tokenize(rawInput: string): Segment[] {
+  const input = decodeHtmlEntities(rawInput || "");
   const segments: Segment[] = [];
   const regex =
     /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+?\$|\*\*[^*]+?\*\*|`[^`]+?`)/g;
