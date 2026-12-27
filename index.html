@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GATE 2027 ECE — Online CBT Mock Test Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== SCREEN 1: LANDING / LOGIN ===================== -->
+  <section id="screen-login" class="landing-wrap">
+    <header class="top-brand">
+      <div>
+        <h1>GATE 2027 &mdash; Electronics &amp; Communication Engineering (EC)</h1>
+        <div class="sub">Authentic Computer-Based Test (CBT) Portal &bull; TCS iON Style Interface &bull; Instant Analytics &amp; Downloadable Report</div>
+      </div>
+      <div class="sub" style="text-align:right;">
+        <strong>Target: 100 / 100</strong><br />PYQ-Analysed &amp; Textbook-Grade
+      </div>
+    </header>
+
+    <main class="landing-body">
+      <div class="hero-card">
+        <div>
+          <h2>Candidate Sign-In &amp; Paper Selection</h2>
+          <p>
+            Attempt full-length, 100-mark, 180-minute GATE ECE mock tests with an authentic exam interface:
+            section tabs, virtual scientific calculator, NAT keypad, 5-state question palette, negative marking,
+            and a complete downloadable response sheet &amp; analytical report at the end.
+          </p>
+
+          <div class="field-row">
+            <label for="cand-name">Candidate Name</label>
+            <input id="cand-name" type="text" placeholder="Enter your full name" value="GATE Aspirant" />
+          </div>
+
+          <div class="field-row">
+            <label for="cand-roll">Registration / Roll Number (for report)</label>
+            <input id="cand-roll" type="text" placeholder="e.g. EC27S100042" value="EC27S100001" />
+          </div>
+
+          <div class="field-row">
+            <label for="paper-select">Select Mock Test Paper</label>
+            <select id="paper-select"></select>
+          </div>
+
+          <div id="resume-banner" class="hidden" style="background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span><strong>Saved attempt found</strong> for this paper.</span>
+            <span style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-primary" id="btn-resume" style="padding:5px 10px;font-size:12px;">Resume</button>
+              <button type="button" class="btn btn-outline" id="btn-discard" style="padding:5px 10px;font-size:12px;">Fresh Start</button>
+            </span>
+          </div>
+
+          <button type="button" id="btn-proceed-instr" class="btn btn-primary btn-lg">
+            Proceed to Instructions &rarr;
+          </button>
+        </div>
+
+        <aside class="test-card-box">
+          <h3 id="preview-title">Mock Test Details</h3>
+          <div class="meta-pills" id="preview-pills"></div>
+          <p id="preview-focus" style="font-size:12.8px;color:#334155;margin:0 0 10px 0;"></p>
+          <ul style="font-size:12.5px;line-height:1.65;color:#1f2937;padding-left:18px;margin:0;">
+            <li><strong>65 Questions</strong> &bull; <strong>100 Marks</strong> &bull; <strong>180 Minutes</strong></li>
+            <li>General Aptitude: Q.1&ndash;Q.10 (15 Marks)</li>
+            <li>Engineering Maths &amp; Core EC: Q.11&ndash;Q.65 (85 Marks)</li>
+            <li>MCQ Negative Marking: &minus;1/3 (1M), &minus;2/3 (2M)</li>
+            <li>MSQ &amp; NAT: <strong>No negative marking</strong></li>
+            <li><strong>Auto-saved</strong> locally in your browser</li>
+            <li>Download <strong>PDF Report</strong>, <strong>HTML Report</strong>, <strong>CSV</strong> &amp; <strong>JSON</strong> response sheet after submit</li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===================== SCREEN 2: INSTRUCTIONS ===================== -->
+  <section id="screen-instr" class="hidden" style="padding:0 12px;">
+    <div class="instr-wrap">
+      <div class="instr-head">General Instructions &mdash; Please Read Carefully</div>
+      <div class="instr-body">
+        <p><strong>1. Clock &amp; Duration:</strong> The server countdown timer runs for <strong>180 minutes (3 hours)</strong>. When the timer reaches zero, your exam will be automatically submitted and the complete report will be generated.</p>
+        <p><strong>2. Question Palette Symbols:</strong></p>
+        <div class="legend-grid">
+          <div class="legend-item"><span class="q-badge not-visited">1</span> You have <strong>not visited</strong> the question yet.</div>
+          <div class="legend-item"><span class="q-badge not-answered">2</span> You have <strong>not answered</strong> the question.</div>
+          <div class="legend-item"><span class="q-badge answered">3</span> You have <strong>answered</strong> the question.</div>
+          <div class="legend-item"><span class="q-badge marked">4</span> <strong>Marked for review</strong> (not answered).</div>
+          <div class="legend-item"><span class="q-badge answered-marked">5</span> <strong>Answered &amp; marked for review</strong> (will be evaluated!).</div>
+        </div>
+        <p><strong>3. Navigating &amp; Answering:</strong></p>
+        <ul>
+          <li><strong>MCQ (Multiple Choice Question):</strong> Select one option. Wrong answer deducts <strong>1/3 mark</strong> (for 1M) or <strong>2/3 mark</strong> (for 2M).</li>
+          <li><strong>MSQ (Multiple Select Question):</strong> Select one or more options. Full marks only if <em>all</em> correct and <em>no</em> wrong options are chosen. <strong>Zero negative marking.</strong></li>
+          <li><strong>NAT (Numerical Answer Type):</strong> Enter your numerical value using the on-screen virtual keypad or keyboard. <strong>Zero negative marking.</strong></li>
+          <li>Always click <strong>Save &amp; Next</strong> (or <strong>Mark for Review &amp; Next</strong>) to ensure your response is recorded.</li>
+        </ul>
+        <p><strong>4. Tools Available:</strong> Click the <strong>Calculator</strong> button in the top bar anytime to open the built-in Scientific Calculator, or <strong>Question Paper</strong> to view all 65 questions at a glance.</p>
+      </div>
+      <div class="instr-foot">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="chk-agree" style="transform:scale(1.2);" />
+          <span>I have read and understood all the instructions and am ready to begin the exam.</span>
+        </label>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btn-back-login" class="btn btn-outline">&larr; Back</button>
+          <button type="button" id="btn-start-exam" class="btn btn-success" disabled>I am ready to begin</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 3: CBT EXAM INTERFACE ===================== -->
+  <section id="screen-exam" class="exam-shell hidden">
+    <header class="exam-topbar">
+      <div class="title" id="exam-header-title">GATE 2027 EC &mdash; Mock Test</div>
+      <div class="controls">
+        <button type="button" class="btn btn-outline" id="btn-open-qp" style="padding:5px 10px;font-size:12px;">&#128196; Question Paper</button>
+        <button type="button" class="btn btn-outline" id="btn-open-calc" style="padding:5px 10px;font-size:12px;">&#128290; Calculator</button>
+        <button type="button" class="btn btn-outline" id="btn-open-instr" style="padding:5px 10px;font-size:12px;">&#8505; Instructions</button>
+        <div class="timer-box" id="timer-display">03:00:00</div>
+      </div>
+    </header>
+
+    <nav class="section-bar">
+      <span style="font-weight:700;font-size:12px;color:#334155;margin-right:4px;">Sections:</span>
+      <button type="button" class="sec-tab active" data-sec="GA">General Aptitude (Q.1&ndash;Q.10)</button>
+      <button type="button" class="sec-tab" data-sec="EC">Engineering Maths &amp; Core EC (Q.11&ndash;Q.65)</button>
+      <span style="margin-left:auto;font-size:11.5px;color:#475569;" id="autosave-status">Auto-save: Ready</span>
+    </nav>
+
+    <div class="exam-main">
+      <!-- Left Question Area -->
+      <div class="q-pane">
+        <div class="q-pane-header">
+          <div>
+            <span class="q-title" id="q-number-label">Question No. 1</span>
+            <span id="q-subject-tag" style="font-size:12px;color:#475569;margin-left:8px;"></span>
+          </div>
+          <div class="q-marks" id="q-marks-label"></div>
+        </div>
+
+        <div class="q-pane-scroll" id="q-scroll-area">
+          <div id="q-stem" class="q-stem-text"></div>
+          <div id="q-figure" class="q-figure-box hidden"></div>
+          <div id="q-input-area"></div>
+        </div>
+
+        <footer class="q-pane-footer">
+          <div class="footer-left">
+            <button type="button" class="btn btn-purple" id="btn-mark-next">Mark for Review &amp; Next</button>
+            <button type="button" class="btn btn-outline" id="btn-clear">Clear Response</button>
+          </div>
+          <div class="footer-right">
+            <button type="button" class="btn btn-outline" id="btn-prev">&larr; Previous</button>
+            <button type="button" class="btn btn-primary" id="btn-save-next">Save &amp; Next</button>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Right Question Palette Sidebar -->
+      <aside class="sidebar">
+        <div class="cand-box">
+          <div class="avatar" id="cand-avatar">G</div>
+          <div style="overflow:hidden;">
+            <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="cand-name-label">Candidate</div>
+            <div style="font-size:11.5px;color:#64748b;" id="cand-roll-label">EC27S100001</div>
+          </div>
+        </div>
+
+        <div class="status-counts">
+          <div class="sc-item"><span class="q-badge answered" id="cnt-ans">0</span> Answered</div>
+          <div class="sc-item"><span class="q-badge not-answered" id="cnt-notans">0</span> Not Answered</div>
+          <div class="sc-item"><span class="q-badge not-visited" id="cnt-notvis">0</span> Not Visited</div>
+          <div class="sc-item"><span class="q-badge marked" id="cnt-mark">0</span> Marked</div>
+          <div class="sc-item" style="grid-column:span 2;"><span class="q-badge answered-marked" id="cnt-ansmark">0</span> Answered &amp; Marked (evaluated)</div>
+        </div>
+
+        <div class="palette-scroll">
+          <div class="palette-title" id="palette-sec-title">General Aptitude (GA)</div>
+          <div class="palette-grid" id="palette-grid"></div>
+          <div style="font-size:11px;color:#64748b;text-align:center;">
+            Click any question number to jump directly.
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-danger" id="btn-submit-exam" style="width:100%;">Submit Exam</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 4: COMPLETE REPORT & DOWNLOAD ===================== -->
+  <section id="screen-report" class="hidden">
+    <div class="report-wrap">
+      <div class="report-header">
+        <div>
+          <h2 style="margin:0;font-size:21px;" id="rep-title">GATE 2027 ECE &mdash; Performance Report &amp; Response Sheet</h2>
+          <div style="font-size:13px;opacity:0.92;margin-top:4px;" id="rep-cand-info"></div>
+        </div>
+        <div style="text-align:right;font-size:12.5px;" id="rep-timestamp"></div>
+      </div>
+
+      <div class="report-actions no-print">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-maroon" id="btn-dl-pdf">&#128424; Print / Save PDF Report</button>
+          <button type="button" class="btn btn-primary" id="btn-dl-html">&#128190; Download HTML Report</button>
+          <button type="button" class="btn btn-success" id="btn-dl-csv">&#128202; Download CSV Sheet</button>
+          <button type="button" class="btn btn-outline" id="btn-dl-json">{ } Download JSON Data</button>
+        </div>
+        <button type="button" class="btn btn-outline" id="btn-retake">&#8634; Back to Home / Retake</button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid" id="rep-kpis"></div>
+
+      <!-- Subject-wise & Question-Type Analytics -->
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px;" class="rep-analytics-grid">
+        <div class="panel" style="margin-bottom:0;">
+          <h3>Subject-Wise Performance Breakdown</h3>
+          <div style="overflow-x:auto;">
+            <table class="rep-tbl" id="rep-subj-tbl"></table>
+          </div>
+        </div>
+        <div class="panel" style="margin-bottom:0;">
+          <h3>Question-Type Breakdown (MCQ / MSQ / NAT)</h3>
+          <table class="rep-tbl" id="rep-type-tbl"></table>
+          <div style="margin-top:12px;font-size:12px;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;padding:8px 10px;border-radius:5px;" id="rep-time-box"></div>
+        </div>
+      </div>
+
+      <!-- Complete Response Sheet & Detailed Solutions -->
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;border:none;padding:0;">Complete Response Sheet &amp; Detailed Solutions (Q.1 &ndash; Q.65)</h3>
+          <div class="filter-bar no-print" style="margin:0;">
+            <button type="button" class="btn btn-primary" data-filter="all" style="padding:4px 10px;font-size:12px;">All (65)</button>
+            <button type="button" class="btn btn-outline" data-filter="correct" style="padding:4px 10px;font-size:12px;">Correct</button>
+            <button type="button" class="btn btn-outline" data-filter="wrong" style="padding:4px 10px;font-size:12px;">Wrong</button>
+            <button type="button" class="btn btn-outline" data-filter="unattempted" style="padding:4px 10px;font-size:12px;">Unattempted</button>
+          </div>
+        </div>
+        <div id="rep-review-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FLOATING SCIENTIFIC CALCULATOR ===================== -->
+  <div id="calc-popup" class="calc-popup hidden">
+    <div class="calc-head" id="calc-drag">
+      <span>Scientific Calculator (GATE Mode)</span>
+      <button type="button" id="btn-close-calc" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">&times;</button>
+    </div>
+    <div class="calc-display" id="calc-display">0</div>
+    <div class="calc-keys" id="calc-keys"></div>
+  </div>
+
+  <!-- ===================== MODAL (QP / SUBMIT / INSTR) ===================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="modal-title">Modal</span>
+        <button type="button" id="btn-modal-close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot" id="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- Mock Test Data (Mock 02 loaded first as default new difficult paper; Mock 01 also included) -->
+  <script src="mock_02_data.js"></script>
+  <script src="mock_01_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
