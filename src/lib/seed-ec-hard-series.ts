@@ -1,4 +1,4 @@
-import { EC_MOCK_01_DIFFICULT_QUESTIONS } from "./seed-ec-mock01-ref";
+import { EC_MOCK_02_DIFFICULT_QUESTIONS } from "./seed-ec-mock02";
 import { buildGaExtraQuestions } from "./pool-ga-extra";
 import { seededShuffle } from "./ten-day-schedule";
 import type { StoredQuestion } from "./types";
@@ -24,15 +24,15 @@ function makeOpts(id: string, opts: [string, string, string, string]) {
 /**
  * Generates a DIFFICULT, GATE-2027-caliber full-length EC paper (65 Qs / 100 Marks)
  * matching the exact structure, multi-concept depth, and MCQ/MSQ/NAT distribution
- * of GATE_2027_EC_Mock_Test_01 (38 MCQ, 5 MSQ, 22 NAT).
+ * of GATE_2027_EC_Mock_Test_02 (33 MCQ, 4 MSQ, 28 NAT).
  *
- * - paperIndex 1 => Exact flagship GATE_2027_EC_Mock_Test_01 (10 SVG diagrams)
+ * - paperIndex 1 => Exact flagship GATE_2027_EC_Mock_Test_02 (10 SVG diagrams)
  * - paperIndex 2..5 => Distinct Difficult papers with refreshed multi-step numerical
  *   problems, MSQs, exact NATs, and unique GA sets (zero easy filler questions).
  */
 export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
   if (paperIndex === 1) {
-    return EC_MOCK_01_DIFFICULT_QUESTIONS.map((q) => ({
+    return EC_MOCK_02_DIFFICULT_QUESTIONS.map((q) => ({
       ...q,
       options: q.options.map((o) => ({ ...o })),
       images: q.images.map((im) => ({ ...im })),
@@ -45,8 +45,7 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
   const seed = p * 104729;
   const prefix = `ec-hard-${String(p).padStart(2, "0")}`;
 
-  // Start from the Difficult Mock 01 blueprint so every question slot keeps exact marks/type/subject balance
-  const base = EC_MOCK_01_DIFFICULT_QUESTIONS.map((q) => ({
+  const base = EC_MOCK_02_DIFFICULT_QUESTIONS.map((q) => ({
     ...q,
     options: q.options.map((o) => ({ ...o })),
     images: q.images.map((im) => ({ ...im })),
@@ -63,7 +62,6 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     base[i + 5] = { ...ga2[i], difficulty: "HARD" };
   }
 
-  // Upgrade key technical slots with fresh multi-step Difficult numerical/analytical problems per paperIndex
   const replace = (qNum: number, patch: Partial<StoredQuestion>) => {
     const idx = qNum - 1;
     const orig = base[idx];
@@ -84,9 +82,19 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
   const e3 = 4;
   const trVal = r2(e1 * e1 + e2 * e2 + e3 * e3 + 1 / e1 + 1 / e2 + 1 / e3);
   replace(11, {
+    subjectId: "ec-em",
+    subjectName: "Engineering Mathematics",
+    subjectCode: "EM",
+    topicName: "Linear Algebra — Eigenvalues",
+    questionType: "MCQ",
+    marks: 1,
+    negativeMarks: 1 / 3,
     statement: `Let $A$ be a $3 \\times 3$ real symmetric matrix with eigenvalues $${e1},\\ ${e2},$ and $${e3}$. The trace of the matrix $(A^2 + A^{-1})$ is:`,
     options: makeOpts("o", [`$${trVal}$`, `$${r2(trVal - 1)}$`, `$${r2(trVal + 1.5)}$`, `$${r2(trVal - 2.25)}$`]),
     correctOptions: ["A"],
+    natAnswer: null,
+    natRangeMin: null,
+    natRangeMax: null,
     explanation: `Eigenvalues of $A^2 + A^{-1}$ are $\\lambda_i^2 + 1/\\lambda_i$. Sum $= (${e1 * e1}+${r2(1 / e1)}) + (${e2 * e2}+${r2(1 / e2)}) + (${e3 * e3}+${r2(1 / e3)}) = ${trVal}$.`,
     solutionSteps: [`Shortcut: $\\operatorname{tr}(f(A)) = \\sum_i f(\\lambda_i)$.`],
   });
@@ -95,7 +103,16 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
   const rate = p + 1; // 3..6
   const gammaAns = Number((6 / Math.pow(rate, 4)).toFixed(4));
   replace(13, {
+    subjectId: "ec-em",
+    subjectName: "Engineering Mathematics",
+    subjectCode: "EM",
+    topicName: "Calculus — Improper Integrals",
+    questionType: "NAT",
+    marks: 1,
+    negativeMarks: 0,
     statement: `The value of the improper integral $I = \\displaystyle\\int_0^{\\infty} x^3 e^{-${rate}x}\\,dx$ is ________ *(rounded off to four decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: gammaAns,
     natRangeMin: Number((gammaAns - 0.002).toFixed(4)),
     natRangeMax: Number((gammaAns + 0.002).toFixed(4)),
@@ -108,7 +125,16 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
   const kScale = p + 1; // 3..6
   const bShift = p + 2;
   replace(15, {
+    subjectId: "ec-em",
+    subjectName: "Engineering Mathematics",
+    subjectCode: "EM",
+    topicName: "Probability — Random Variables",
+    questionType: "NAT",
+    marks: 1,
+    negativeMarks: 0,
     statement: `A continuous random variable $X$ has Laplace PDF $f_X(x) = \\frac{1}{2}e^{-|x|}$ for $-\\infty < x < \\infty$. The variance of $Y = ${kScale}X - ${bShift}$ is ________ *(answer in integer)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: 2 * kScale * kScale,
     natRangeMin: 2 * kScale * kScale,
     natRangeMax: 2 * kScale * kScale,
@@ -117,24 +143,42 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`Shift $-${bShift}$ does not change variance.`, `Compute $2 \\times ${kScale}^2 = ${2 * kScale * kScale}$.`],
   });
 
-  // Q21 (1M Signals/Networks — Nyquist / Bandwidth multi-step)
+  // Q19 (1M Signals — Bandpass Sampling)
   const bHz = 200 + p * 40;
   const fC = 100;
-  replace(21, {
-    statement: `A real bandpass signal $x(t)$ occupies the frequency range $${fC}\\text{ Hz} \\le |f| \\le ${fC + bHz}\\text{ Hz}$. What is the **minimum** uniform sampling frequency (in $\\text{Hz}$) required by the bandpass sampling theorem (to avoid aliasing)?`,
+  replace(19, {
+    subjectId: "ec-ss",
+    subjectName: "Signals and Systems",
+    subjectCode: "SS",
+    topicName: "Sampling Theorem",
+    questionType: "NAT",
+    marks: 1,
+    negativeMarks: 0,
+    statement: `A real bandpass signal $x(t)$ occupies the frequency range $${fC}\\text{ Hz} \\le |f| \\le ${fC + bHz}\\text{ Hz}$. What is the **minimum** uniform sampling frequency (in $\\text{Hz}$) required by the lowpass Nyquist criterion?`,
+    options: [],
+    correctOptions: [],
     natAnswer: 2 * (fC + bHz),
-    natRangeMin: bHz * 2 - 2,
+    natRangeMin: 2 * (fC + bHz) - 2,
     natRangeMax: 2 * (fC + bHz) + 2,
     natPrecision: 0,
-    explanation: `Low-pass Nyquist rate is $2f_H = 2(${fC + bHz}) = ${2 * (fC + bHz)}\\text{ Hz}$. (Any exact bandpass divisor in $[2B, 2f_H]$ is accepted.)`,
-    solutionSteps: [`Bandwidth $B = ${bHz}\\text{ Hz}$, highest frequency $f_H = ${fC + bHz}\\text{ Hz}$.`],
+    explanation: `Low-pass Nyquist rate is $2f_H = 2(${fC + bHz}) = ${2 * (fC + bHz)}\\text{ Hz}$.`,
+    solutionSteps: [`Highest frequency $f_H = ${fC + bHz}\\text{ Hz}$.`],
   });
 
-  // Q25 (1M Electronic Devices — depletion/Fermi)
+  // Q21 (1M Electronic Devices — Cutoff wavelength)
   const egVal = r2(1.0 + p * 0.15);
   const lamUm = r2(1.24 / egVal);
-  replace(25, {
+  replace(21, {
+    subjectId: "ec-ed",
+    subjectName: "Electronic Devices",
+    subjectCode: "ED",
+    topicName: "Optoelectronics — Photodetector",
+    questionType: "NAT",
+    marks: 1,
+    negativeMarks: 0,
     statement: `A direct-bandgap semiconductor photodetector has $E_g = ${egVal}\\text{ eV}$. The maximum cutoff wavelength $\\lambda_c$ (in $\\mu\\text{m}$) for band-to-band absorption is ________ *(round off to 2 decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: lamUm,
     natRangeMin: r2(lamUm - 0.03),
     natRangeMax: r2(lamUm + 0.03),
@@ -143,13 +187,22 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`Use $E_g(\\text{eV}) \\cdot \\lambda_c(\\mu\\text{m}) \\approx 1.24$.`],
   });
 
-  // Q28 (1M Analog — op-amp CMRR / feedback)
+  // Q27 (1M Analog — Source-degenerated NMOS gain)
   const gm1 = p + 1;
   const rD1 = 3;
   const rS1 = 1;
   const av1 = r2((gm1 * rD1) / (1 + gm1 * rS1));
-  replace(28, {
-    statement: `A degenerated NMOS common-source stage ($r_o \\to \\infty$) has $g_m = ${gm1}\\text{ mS}$, $R_D = ${rD1}\\text{ k}\\Omega$, and unbypassed $R_S = ${rS1}\\text{ k}\\Omega$. The voltage gain magnitude $|v_o/v_{in}|$ is ________ *(round off to 2 decimal places)*.`,
+  replace(27, {
+    subjectId: "ec-ac",
+    subjectName: "Analog Circuits",
+    subjectCode: "AC",
+    topicName: "MOSFET Small-Signal Amplifier",
+    questionType: "NAT",
+    marks: 1,
+    negativeMarks: 0,
+    statement: `A degenerated NMOS common-source stage ($r_o \\to \\infty$) has $g_m = ${gm1}\\text{ mS}$, $R_D = ${rD1}\\text{ k}\\Omega$, and unbypassed $R_S = ${rS1}\\text{ k}\\Omega$. The voltage gain magnitude $|v_o/v_{\\text{in}}|$ is ________ *(round off to 2 decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: av1,
     natRangeMin: r2(av1 - 0.03),
     natRangeMax: r2(av1 + 0.03),
@@ -158,15 +211,24 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`Source degeneration reduces gain by $(1 + g_m R_S)$.`],
   });
 
-  // Q31 (1M Digital — setup/hold skew timing)
+  // Q25 (1M Digital — setup/hold skew timing)
   const tcq = 2 + (p % 2);
   const tpd = 8 + p;
   const tsu = 2;
   const skew = 1;
   const fClk = r2(1000 / (tcq + tpd + tsu - skew));
-  replace(31, {
+  replace(25, {
+    subjectId: "ec-dc",
+    subjectName: "Digital Circuits",
+    subjectCode: "DC",
+    topicName: "Sequential Timing & Clock Skew",
+    questionType: "NAT",
+    marks: 1,
+    negativeMarks: 0,
     statement: `A synchronous pipeline stage has $t_{cq} = ${tcq}\\text{ ns}$, $t_{pd,\\max} = ${tpd}\\text{ ns}$, $t_{su} = ${tsu}\\text{ ns}$, and positive clock skew $t_{\\text{skew}} = ${skew}\\text{ ns}$. The minimum clock period gives a maximum clock frequency of ________ $\\text{MHz}$ *(round off to 2 decimal places)*.`,
-    natAnswer: r2(tcq + tpd + tsu - skew) > 0 ? fClk : 100,
+    options: [],
+    correctOptions: [],
+    natAnswer: fClk,
     natRangeMin: r2(fClk - 0.8),
     natRangeMax: r2(fClk + 0.8),
     natPrecision: 2,
@@ -174,12 +236,21 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`Positive skew helps setup timing by subtracting $t_{\\text{skew}}$.`],
   });
 
-  // Q34 (1M Control — damping & settling)
+  // Q28 (1M Control — damping & settling)
   const zeta = 0.5;
   const wnC = p + 3;
   const ts2Pct = r2(4 / (zeta * wnC));
-  replace(34, {
+  replace(28, {
+    subjectId: "ec-cs",
+    subjectName: "Control Systems",
+    subjectCode: "CS",
+    topicName: "Time-Domain Specifications",
+    questionType: "NAT",
+    marks: 1,
+    negativeMarks: 0,
     statement: `A unity-feedback second-order system has $\\omega_n = ${wnC}\\text{ rad/s}$ and damping ratio $\\zeta = ${zeta}$. The $2\\%$ settling time $t_s \\approx \\dfrac{4}{\\zeta\\omega_n}$ (in seconds) is ________ *(round off to 2 decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: ts2Pct,
     natRangeMin: r2(ts2Pct - 0.05),
     natRangeMax: r2(ts2Pct + 0.05),
@@ -188,15 +259,25 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`Apply standard $2\\%$ settling time formula $4/(\\zeta\\omega_n)$.`],
   });
 
-  // Q37 (2M EM — eigenvalues / complex residue)
+  // Q39 (2M EM — complex residue)
   const aPole = p + 1;
-  replace(37, {
+  const resVal = r2((aPole * aPole + 3 * aPole) / 5);
+  replace(39, {
+    subjectId: "ec-em",
+    subjectName: "Engineering Mathematics",
+    subjectCode: "EM",
+    topicName: "Complex Analysis — Residue Theorem",
+    questionType: "NAT",
+    marks: 2,
+    negativeMarks: 0,
     statement: `Let $C$ be the positively oriented circle $|z| = ${aPole + 2}$. Compute the magnitude of $\\displaystyle I = \\frac{1}{2\\pi j}\\oint_C \\frac{z^2 + 3z}{(z - ${aPole})(z - ${aPole + 5})}\\,dz$ *(round off to 2 decimal places)*.`,
-    natAnswer: r2((aPole * aPole + 3 * aPole) / 5),
-    natRangeMin: r2((aPole * aPole + 3 * aPole) / 5 - 0.05),
-    natRangeMax: r2((aPole * aPole + 3 * aPole) / 5 + 0.05),
+    options: [],
+    correctOptions: [],
+    natAnswer: resVal,
+    natRangeMin: r2(resVal - 0.05),
+    natRangeMax: r2(resVal + 0.05),
     natPrecision: 2,
-    explanation: `Only the simple pole $z = ${aPole}$ is inside $C$. Its residue is $\\frac{${aPole}^2 + 3(${aPole})}{${aPole} - (${aPole + 5})} = -${r2((aPole * aPole + 3 * aPole) / 5)}$. Magnitude is $${r2((aPole * aPole + 3 * aPole) / 5)}$.`,
+    explanation: `Only the simple pole $z = ${aPole}$ is inside $C$. Its residue is $\\frac{${aPole}^2 + 3(${aPole})}{${aPole} - (${aPole + 5})} = -${resVal}$. Magnitude is $${resVal}$.`,
     solutionSteps: [`Check which poles lie inside $|z| = ${aPole + 2}$.`, `Take magnitude of residue at $z = ${aPole}$.`],
   });
 
@@ -206,7 +287,16 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
   const dZ = z11 * z11 - z12 * z12;
   const y11 = r3(z11 / dZ);
   replace(41, {
+    subjectId: "ec-nt",
+    subjectName: "Networks",
+    subjectCode: "NT",
+    topicName: "Two-Port Networks",
+    questionType: "NAT",
+    marks: 2,
+    negativeMarks: 0,
     statement: `A symmetrical reciprocal two-port network has $Z_{11} = Z_{22} = ${z11}\\ \\Omega$ and $Z_{12} = Z_{21} = ${z12}\\ \\Omega$. Determine $Y_{11}$ (in Siemens) *(round off to 3 decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: y11,
     natRangeMin: r3(y11 - 0.005),
     natRangeMax: r3(y11 + 0.005),
@@ -215,12 +305,21 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`Compute $[Y] = [Z]^{-1}$.`],
   });
 
-  // Q45 (2M Signals — Energy spectral density / Parseval)
+  // Q42 (2M Signals — Parseval)
   const bwRad = p + 3;
   const ampH = 2;
   const outE = r2(ampH * ampH * bwRad * 2);
-  replace(45, {
+  replace(42, {
+    subjectId: "ec-ss",
+    subjectName: "Signals and Systems",
+    subjectCode: "SS",
+    topicName: "Fourier Transform & Parseval",
+    questionType: "NAT",
+    marks: 2,
+    negativeMarks: 0,
     statement: `A signal $x(t)$ with flat Fourier transform $X(j\\omega) = \\sqrt{2\\pi}$ for $|\\omega| \\le ${bwRad}\\text{ rad/s}$ (zero elsewhere) is passed through an ideal LPF with gain $H(j\\omega) = ${ampH}e^{-j4\\omega}$ for $|\\omega| \\le ${bwRad + 5}\\text{ rad/s}$. Find the total output energy (in Joules) *(round off to 2 decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: outE,
     natRangeMin: r2(outE - 0.1),
     natRangeMax: r2(outE + 0.1),
@@ -229,13 +328,22 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`The $2\\pi$ factor cancels cleanly with $\\frac{1}{2\\pi}$.`],
   });
 
-  // Q50 (2M Analog — Schmitt Trigger Hysteresis)
+  // Q44 (2M Analog — Non-Inverting Schmitt Trigger Hysteresis)
   const vSat = 12 + (p % 3);
   const r1S = 10;
   const r2S = 20 + p * 10;
   const vH = r2(2 * (r1S / (r1S + r2S)) * vSat);
-  replace(50, {
+  replace(44, {
+    subjectId: "ec-ac",
+    subjectName: "Analog Circuits",
+    subjectCode: "AC",
+    topicName: "Schmitt Trigger Hysteresis",
+    questionType: "NAT",
+    marks: 2,
+    negativeMarks: 0,
     statement: `A non-inverting Schmitt trigger uses an op-amp saturating at $\\pm ${vSat}\\text{ V}$, with $R_1 = ${r1S}\\text{ k}\\Omega$ (to GND) and feedback resistor $R_2 = ${r2S}\\text{ k}\\Omega$. The hysteresis width $V_H$ (in $\\text{V}$) is ________ *(round off to 2 decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: vH,
     natRangeMin: r2(vH - 0.05),
     natRangeMax: r2(vH + 0.05),
@@ -244,27 +352,22 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`$V_{UT} = +\\beta V_{sat}, V_{LT} = -\\beta V_{sat}$.`],
   });
 
-  // Q55 (2M Control — Phase Crossover Frequency)
-  const poleA = p + 1;
-  const poleB = p + 6;
-  const wPc = r2(Math.sqrt(poleA * poleB));
-  replace(55, {
-    statement: `Consider the open-loop transfer function $G(s)H(s) = \\dfrac{K}{s(s+${poleA})(s+${poleB})}$ ($K > 0$). The phase crossover frequency $\\omega_{pc}$ (in $\\text{rad/s}$) is ________ *(round off to 2 decimal places)*.`,
-    natAnswer: wPc,
-    natRangeMin: r2(wPc - 0.05),
-    natRangeMax: r2(wPc + 0.05),
-    natPrecision: 2,
-    explanation: `At $\\angle GH = -180^\\circ$: $\\tan^{-1}(\\omega/${poleA}) + \\tan^{-1}(\\omega/${poleB}) = 90^\\circ \\Rightarrow \\omega_{pc} = \\sqrt{${poleA}\\cdot ${poleB}} = ${wPc}\\text{ rad/s}$.`,
-    solutionSteps: [`Use $\\omega_{pc} = \\sqrt{p_1 p_2}$ for Type-1 3-pole systems.`],
-  });
-
-  // Q59 (2M Communications — Shannon Capacity)
+  // Q56 (2M Communications — Shannon Capacity)
   const bwK = 4 + p;
-  const snrDb = 10 * (p % 2 === 0 ? 1 : 2); // 10 dB or 20 dB
+  const snrDb = 10 * (p % 2 === 0 ? 1 : 2);
   const snrLin = Math.pow(10, snrDb / 10);
   const shCap = r2(bwK * Math.log2(1 + snrLin));
-  replace(59, {
+  replace(56, {
+    subjectId: "ec-cm",
+    subjectName: "Communications",
+    subjectCode: "CM",
+    topicName: "Shannon Channel Capacity",
+    questionType: "NAT",
+    marks: 2,
+    negativeMarks: 0,
     statement: `An AWGN channel has bandwidth $B = ${bwK}\\text{ kHz}$ and signal-to-noise ratio $\\text{SNR} = ${snrDb}\\text{ dB}$. Using Shannon's formula, the maximum error-free bit rate (in $\\text{kbps}$) is ________ *(round off to 2 decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: shCap,
     natRangeMin: r2(shCap - 0.15),
     natRangeMax: r2(shCap + 0.15),
@@ -273,11 +376,20 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`Convert dB to linear scale first.`],
   });
 
-  // Q63 (2M Electromagnetics — Waveguide cutoff TE10)
-  const aWg = 2 + p * 0.4; // cm
+  // Q59 (2M Electromagnetics — Waveguide cutoff TE10)
+  const aWg = 2 + p * 0.4;
   const fc10 = r2(30 / (2 * aWg));
-  replace(63, {
+  replace(59, {
+    subjectId: "ec-ew",
+    subjectName: "Electromagnetics",
+    subjectCode: "EW",
+    topicName: "Rectangular Waveguide",
+    questionType: "NAT",
+    marks: 2,
+    negativeMarks: 0,
     statement: `An air-filled rectangular waveguide has inner broad wall dimension $a = ${r2(aWg)}\\text{ cm}$ and $b = ${r2(aWg / 2)}\\text{ cm}$. The cutoff frequency of the dominant $\\text{TE}_{10}$ mode (in $\\text{GHz}$) is ________ *(round off to 2 decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: fc10,
     natRangeMin: r2(fc10 - 0.05),
     natRangeMax: r2(fc10 + 0.05),
@@ -286,12 +398,21 @@ export function buildHardEcPaper(paperIndex: number): StoredQuestion[] {
     solutionSteps: [`Dominant mode is $\\text{TE}_{10}$ ($m=1, n=0$).`],
   });
 
-  // Q65 (2M Electromagnetics — Transmission Line Input Impedance / VSWR)
+  // Q65 (2M Electromagnetics — VSWR Reflected Power)
   const z0 = 50;
-  const sVal = 2 + (p % 3); // 2, 3, 4
+  const sVal = 2 + (p % 3);
   const gam = r3((sVal - 1) / (sVal + 1));
   replace(65, {
+    subjectId: "ec-ew",
+    subjectName: "Electromagnetics",
+    subjectCode: "EW",
+    topicName: "Transmission Line VSWR",
+    questionType: "NAT",
+    marks: 2,
+    negativeMarks: 0,
     statement: `A lossless $Z_0 = ${z0}\\ \\Omega$ transmission line feeds a mismatched load producing a VSWR of $S = ${sVal}$. The percentage of incident power **reflected** back toward the generator is ________ $\\%$ *(round off to 2 decimal places)*.`,
+    options: [],
+    correctOptions: [],
     natAnswer: r2(gam * gam * 100),
     natRangeMin: r2(gam * gam * 100 - 0.5),
     natRangeMax: r2(gam * gam * 100 + 0.5),

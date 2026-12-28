@@ -41,7 +41,7 @@ interface StoreShape {
   results: TestResultDTO[];
 }
 
-const STORE_VERSION = 4; // bumped for 5 Difficult EC papers + 1 DA paper starting 2026-12-27
+const STORE_VERSION = 5; // bumped for GATE_2027_EC_Mock_Test_02 + 5 Difficult EC papers + 1 DA paper starting 2026-12-28
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const DATA_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), "gate-cbt-data") : path.join(process.cwd(), ".data");
 const STORE_FILE = path.join(DATA_DIR, "gate-cbt-store.json");
@@ -113,7 +113,7 @@ function buildSeedStore(): StoreShape {
   const allTests: StoredMockTest[] = [];
 
   const formatDay = (offsetDays: number) => {
-    const start = new Date("2026-12-27T00:00:00+05:30");
+    const start = new Date("2026-12-28T00:00:00+05:30");
     const d = new Date(start.getTime() + offsetDays * 24 * 60 * 60 * 1000);
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, "0");
@@ -129,7 +129,7 @@ function buildSeedStore(): StoreShape {
     };
   };
 
-  // 5 DIFFICULT GATE EC Full-Length Papers starting from today (Dec 27–31, 2026)
+  // 5 DIFFICULT GATE EC Full-Length Papers starting from today (Dec 28, 2026 – Jan 01, 2027)
   for (let i = 1; i <= 5; i++) {
     const dayStr = String(i).padStart(2, "0");
     const { dateIso, dateLabel } = formatDay(i - 1);
@@ -140,19 +140,22 @@ function buildSeedStore(): StoreShape {
         id: `gate-ec-day-${dayStr}`,
         paperCode: "EC",
         paperName: "Electronics and Communication Engineering",
-        title: `EC Mock ${dayStr} (${dateLabel}) — Difficult Level [GATE 2027 Pattern]`,
+        title:
+          i === 1
+            ? `EC Mock 02 (${dateLabel}) — Difficult to Very Difficult [GATE 2027]`
+            : `EC Mock ${String(i + 1).padStart(2, "0")} (${dateLabel}) — Difficult Level [GATE 2027 Pattern]`,
         code: `EC-2027-HARD-${dayStr}-${dateIso}`,
         examYear: 2027,
         description:
           i === 1
-            ? `Exact GATE_2027_EC_Mock_Test_01 (Difficult • 38 MCQ | 5 MSQ | 22 NAT • 10 SVG diagrams • PYQ 2007–2026 + EE/IN/CS/PH/MA overlap). Strict fullscreen mode enabled.`
-            : `Difficult Full-Length EC Paper #${dayStr} (${dateLabel}) — Multi-concept GATE 2027 level matching Mock Test 01 (38 MCQ | 5 MSQ | 22 NAT • SVG diagrams). Strict fullscreen mode enabled.`,
+            ? `Exact GATE_2027_EC_Mock_Test_02 (Difficult to Very Difficult • 33 MCQ | 4 MSQ | 28 NAT • 10 SVG diagrams • PYQ 2007–2026 + EE/IN/CS/PH/MA overlap). Strict fullscreen mode enabled.`
+            : `Difficult Full-Length EC Paper #${i + 1} (${dateLabel}) — Multi-concept GATE 2027 level matching Mock Test 02 (33 MCQ | 4 MSQ | 28 NAT • SVG diagrams). Strict fullscreen mode enabled.`,
         questions: ecQs,
       })
     );
   }
 
-  // 1 Flagship GATE DA Full-Length Paper for today (Dec 27, 2026)
+  // 1 Flagship GATE DA Full-Length Paper for today (Dec 28, 2026)
   const daToday = formatDay(0);
   const daQs = buildDaFullLengthQuestions("da-day01").map((q) => ({
     ...q,

@@ -2,7 +2,7 @@ import { PrismaClient, PaperCode, QuestionType } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth";
 import { ALL_SUBJECTS } from "../src/lib/seed-subjects";
 import { buildDaFullLengthQuestions } from "../src/lib/seed-da";
-import { buildEcFullLengthQuestions } from "../src/lib/seed-ec";
+import { buildHardEcPaper } from "../src/lib/seed-ec-hard-series";
 
 const prisma = new PrismaClient();
 
@@ -165,10 +165,10 @@ async function main() {
   await seedPaperQuestions(
     ecPaper.id,
     PaperCode.EC,
-    "EC-2026-FL-01",
-    "GATE EC 2026 — Full-Length Mock Examination 01",
-    2026,
-    buildEcFullLengthQuestions("seed-ec-1")
+    "EC-2027-HARD-01",
+    "GATE EC 2027 — Difficult Full-Length Mock Examination 01",
+    2027,
+    buildHardEcPaper(1)
   );
 
   console.log("Seeded GATE DA and GATE EC PostgreSQL database successfully.");
