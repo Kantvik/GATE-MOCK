@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/#gate-da", label: "GATE DA" },
   { href: "/#gate-ec", label: "GATE EC" },
+  { href: "/import", label: "Import Paper" },
   { href: "/history", label: "Local History" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

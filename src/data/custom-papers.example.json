@@ -1,0 +1,52 @@
+[
+  {
+    "id": "custom-ec-mock-04",
+    "paperCode": "EC",
+    "title": "EC Mock 04 — Custom Difficult Paper [GATE 2027]",
+    "code": "EC-CUSTOM-04",
+    "examYear": 2027,
+    "description": "Drop-in full-length paper generated externally and pushed to GitHub (src/data/custom-papers.json).",
+    "durationMinutes": 180,
+    "questions": [
+      {
+        "questionNumber": 1,
+        "sectionName": "General Aptitude",
+        "subjectCode": "GA",
+        "subjectName": "General Aptitude",
+        "topicName": "Verbal Aptitude",
+        "questionType": "MCQ",
+        "marks": 1,
+        "statement": "Despite the committee's ________ objections, the proposal passed unchanged.",
+        "options": [
+          { "label": "A", "content": "vehement" },
+          { "label": "B", "content": "tepid" },
+          { "label": "C", "content": "mild" },
+          { "label": "D", "content": "silent" }
+        ],
+        "correctOptions": ["A"],
+        "explanation": "'Despite' signals contrast with 'passed unchanged', requiring strong objections ('vehement').",
+        "solutionSteps": ["Identify contrast marker 'Despite'.", "Select the strongest opposing adjective."],
+        "svgMarkup": null
+      },
+      {
+        "questionNumber": 13,
+        "sectionName": "Technical Section",
+        "subjectCode": "EM",
+        "subjectName": "Engineering Mathematics",
+        "topicName": "Calculus",
+        "questionType": "NAT",
+        "marks": 1,
+        "statement": "Evaluate $\\lim_{x \\to 0} \\frac{\\tan x - x}{x^3}$ *(round off to 3 decimal places)*.",
+        "options": [],
+        "correctOptions": [],
+        "natAnswer": 0.333,
+        "natRangeMin": 0.33,
+        "natRangeMax": 0.336,
+        "natPrecision": 3,
+        "explanation": "Taylor series gives $\\tan x = x + x^3/3 + \\dots$, so the limit is $1/3 \\approx 0.333$.",
+        "solutionSteps": ["Expand $\\tan x$ to $O(x^3)$.", "Divide by $x^3$."],
+        "svgMarkup": null
+      }
+    ]
+  }
+]

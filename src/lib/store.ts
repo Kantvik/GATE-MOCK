@@ -7,6 +7,8 @@ import { computeTestResult } from "./marking";
 import { buildDaFullLengthQuestions } from "./seed-da";
 import { buildHardEcPaper } from "./seed-ec-hard-series";
 import { ALL_SUBJECTS, type SubjectDef } from "./seed-subjects";
+import { normalizeCustomPaperQuestions, type CustomPaperInput } from "./custom-loader";
+import customPapersRaw from "@/data/custom-papers.json";
 import { validateFullLengthTest } from "./validation";
 import type {
   AdminValidationReport,
@@ -41,7 +43,7 @@ interface StoreShape {
   results: TestResultDTO[];
 }
 
-const STORE_VERSION = 5; // bumped for GATE_2027_EC_Mock_Test_02 + 5 Difficult EC papers + 1 DA paper starting 2026-12-28
+const STORE_VERSION = 6; // bumped: EC Mock 02 (exact PDF) + 1 extra Difficult EC paper + custom-papers.json GitHub loader
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const DATA_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), "gate-cbt-data") : path.join(process.cwd(), ".data");
 const STORE_FILE = path.join(DATA_DIR, "gate-cbt-store.json");
@@ -129,34 +131,40 @@ function buildSeedStore(): StoreShape {
     };
   };
 
-  // 5 DIFFICULT GATE EC Full-Length Papers starting from today (Dec 28, 2026 – Jan 01, 2027)
-  for (let i = 1; i <= 5; i++) {
-    const dayStr = String(i).padStart(2, "0");
-    const { dateIso, dateLabel } = formatDay(i - 1);
-    const ecQs = buildHardEcPaper(i);
-    allQuestions.push(...ecQs);
-    allTests.push(
-      makeTest({
-        id: `gate-ec-day-${dayStr}`,
-        paperCode: "EC",
-        paperName: "Electronics and Communication Engineering",
-        title:
-          i === 1
-            ? `EC Mock 02 (${dateLabel}) — Difficult to Very Difficult [GATE 2027]`
-            : `EC Mock ${String(i + 1).padStart(2, "0")} (${dateLabel}) — Difficult Level [GATE 2027 Pattern]`,
-        code: `EC-2027-HARD-${dayStr}-${dateIso}`,
-        examYear: 2027,
-        description:
-          i === 1
-            ? `Exact GATE_2027_EC_Mock_Test_02 (Difficult to Very Difficult • 33 MCQ | 4 MSQ | 28 NAT • 10 SVG diagrams • PYQ 2007–2026 + EE/IN/CS/PH/MA overlap). Strict fullscreen mode enabled.`
-            : `Difficult Full-Length EC Paper #${i + 1} (${dateLabel}) — Multi-concept GATE 2027 level matching Mock Test 02 (33 MCQ | 4 MSQ | 28 NAT • SVG diagrams). Strict fullscreen mode enabled.`,
-        questions: ecQs,
-      })
-    );
-  }
+  // 1) Today's EC Mock Test — EXACT questions from GATE_2027_EC_Mock_Test_02 PDF (Dec 28, 2026)
+  const today = formatDay(0);
+  const ecMock02Qs = buildHardEcPaper(1);
+  allQuestions.push(...ecMock02Qs);
+  allTests.push(
+    makeTest({
+      id: "gate-ec-mock-02",
+      paperCode: "EC",
+      paperName: "Electronics and Communication Engineering",
+      title: `Today's Test — GATE 2027 ECE Advanced Mock Test 02 (${today.dateLabel})`,
+      code: `EC-2027-MOCK-02`,
+      examYear: 2027,
+      description: `Exact paper from GATE_2027_EC_Mock_Test_02.pdf (Difficult to Very Difficult • 33 MCQ | 4 MSQ | 28 NAT • 10 SVG diagrams • PYQ 2007–2026 + EE/IN/CS/PH/MA overlap). Strict fullscreen mode enabled.`,
+      questions: ecMock02Qs,
+    })
+  );
 
-  // 1 Flagship GATE DA Full-Length Paper for today (Dec 28, 2026)
-  const daToday = formatDay(0);
+  // 2) One additional distinct Difficult EC paper (different questions, same difficulty)
+  const ecMock03Qs = buildHardEcPaper(2);
+  allQuestions.push(...ecMock03Qs);
+  allTests.push(
+    makeTest({
+      id: "gate-ec-mock-03",
+      paperCode: "EC",
+      paperName: "Electronics and Communication Engineering",
+      title: `GATE 2027 ECE Advanced Mock Test 03 — Bonus Difficult Set`,
+      code: `EC-2027-MOCK-03`,
+      examYear: 2027,
+      description: `Additional Difficult-to-Very-Difficult EC paper with different numericals & fresh GA set matching Mock Test 02 difficulty (33 MCQ | 4 MSQ | 28 NAT). Strict fullscreen mode enabled.`,
+      questions: ecMock03Qs,
+    })
+  );
+
+  // 3) Flagship GATE DA Full-Length Paper
   const daQs = buildDaFullLengthQuestions("da-day01").map((q) => ({
     ...q,
     difficulty: "HARD" as const,
@@ -167,13 +175,44 @@ function buildSeedStore(): StoreShape {
       id: "gate-da-day-01",
       paperCode: "DA",
       paperName: "Data Science and Artificial Intelligence",
-      title: `DA Mock 01 (${daToday.dateLabel}) — Full-Length [GATE 2027 Pattern]`,
-      code: `DA-2027-FL-01-${daToday.dateIso}`,
+      title: `DA Mock 01 (${today.dateLabel}) — Full-Length [GATE 2027 Pattern]`,
+      code: `DA-2027-FL-01-${today.dateIso}`,
       examYear: 2027,
       description: `Complete 3-hour GATE DA full-length examination (65 Qs / 100 Marks • BST & A* diagrams • Official marking scheme). Strict fullscreen mode enabled.`,
       questions: daQs,
     })
   );
+
+  // 4) GitHub Drop-In Custom Papers from src/data/custom-papers.json (push any AI-generated paper!)
+  const customList = Array.isArray(customPapersRaw)
+    ? (customPapersRaw as unknown as CustomPaperInput[])
+    : [];
+  for (const cp of customList) {
+    if (!cp || !cp.id || !cp.paperCode || !Array.isArray(cp.questions) || cp.questions.length === 0) {
+      continue;
+    }
+    if (allTests.some((t) => t.id === cp.id || t.code === cp.code)) continue;
+    const normalizedQs = normalizeCustomPaperQuestions(cp);
+    allQuestions.push(...normalizedQs);
+    allTests.push(
+      makeTest({
+        id: cp.id,
+        paperCode: cp.paperCode,
+        paperName:
+          cp.paperCode === "DA"
+            ? "Data Science and Artificial Intelligence"
+            : "Electronics and Communication Engineering",
+        title: cp.title || `Custom ${cp.paperCode} Mock Test`,
+        code: cp.code || cp.id.toUpperCase(),
+        examYear: cp.examYear ?? 2027,
+        description:
+          cp.description ||
+          `Custom full-length GATE ${cp.paperCode} paper loaded from src/data/custom-papers.json.`,
+        questions: normalizedQs,
+        isPublished: cp.isPublished ?? true,
+      })
+    );
+  }
 
   return {
     version: STORE_VERSION,
